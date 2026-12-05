@@ -221,12 +221,20 @@ static void independent_systems_overlap() {
     s.add({"a", {}, access<P>(), {}, {}, body});
     s.add({"b", {}, access<V>(), {}, {}, body});
     JobPool pool(2);
+    // A round can still see met == 1 if the first system starts before the
+    // scheduler has queued the second one (common under sanitizers). A
+    // scheduler that serialised the two systems could never reach met == 2,
+    // so requiring it in at least one round proves they can overlap without
+    // depending on thread timing in every round.
+    int overlapped = 0;
     for (int round = 0; round < 50; ++round) {
         arrived.store(0);
         met.store(0);
         s.run(w, &pool);
-        CHECK_EQ(met.load(), 2);
+        CHECK(met.load() >= 1);
+        if (met.load() == 2) ++overlapped;
     }
+    CHECK(overlapped > 0);
     // The same two systems with an explicit order may not overlap.
     Schedule ordered;
     ordered.add({"a", {}, access<P>(), {}, {}, body});
