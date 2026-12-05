@@ -39,6 +39,7 @@ public:
     std::uint64_t u64() { return le(8); }
     void bytes(void* out, std::size_t n) {
         need(n);
+        if (n == 0) return;  // out may be null for an empty destination; memcpy forbids null even for 0 bytes
         std::memcpy(out, p_ + pos_, n);
         pos_ += n;
     }
