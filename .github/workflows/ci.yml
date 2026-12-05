@@ -1,0 +1,57 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cxx: g++ }
+          - { os: ubuntu-24.04, cxx: clang++ }
+          - { os: macos-15, cxx: clang++ }
+    runs-on: ${{ matrix.os }}
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh build.sh
+      - name: Same world hash on 1, 2 and 4 threads from the CLI, both scenes, 1000 frames
+        run: |
+          for scene in boids physics; do
+            n=$(for t in 1 2 4; do ./out/release/wrenhollow sim --scene $scene --frames 1000 --threads $t | grep 'world hash'; done | sort -u | wc -l)
+            test "$n" -eq 1
+          done
+      - name: Same world hash from an unoptimised -O0 build
+        run: |
+          cmake -S . -B out/o0 -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-O0 >/dev/null
+          cmake --build out/o0 -j 4 --target wrenhollow
+          for scene in boids physics; do
+            a=$(./out/release/wrenhollow sim --scene $scene --frames 1000 --threads 4 | grep 'world hash')
+            b=$(./out/o0/wrenhollow sim --scene $scene --frames 1000 --threads 2 | grep 'world hash')
+            test "$a" = "$b"
+          done
+      - run: ./out/release/wrenhollow bench --quick
+  asan-ubsan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh build.sh asan
+  tsan:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      # Ubuntu 24.04 kernels use high mmap entropy that older TSan runtimes reject.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: sh build.sh tsan
+  planted-bugs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/planted_bugs.py "$RUNNER_TEMP/planted"

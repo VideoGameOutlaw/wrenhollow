@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrenhollow: a deterministic ECS engine core</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Wrenhollow</h1>
+    <p>A recorded run of the boids and predator ecosystem from a C++20 entity-component-system engine. Tap a boid to inspect it.</p>
+  </header>
+
+  <section aria-labelledby="sim-h">
+    <h2 id="sim-h">Simulation replay</h2>
+    <canvas id="sim" role="img" aria-label="Boids simulation replay"></canvas>
+    <div class="controls">
+      <button id="play" type="button" aria-label="Pause">Pause</button>
+      <input id="frame" type="range" min="0" max="0" value="0" aria-label="Frame">
+      <output id="frame-label" for="frame">frame 0</output>
+    </div>
+    <p id="stats" class="stats" aria-live="off"></p>
+  </section>
+
+  <section aria-labelledby="insp-h">
+    <h2 id="insp-h">Entity inspector</h2>
+    <dl id="inspector" class="inspector"><dt>Entity</dt><dd>Tap a boid or a predator in the replay.</dd></dl>
+  </section>
+
+  <section aria-labelledby="arch-h">
+    <h2 id="arch-h">Archetype tables</h2>
+    <p class="note">Each row is one archetype. Each box is a 16 KiB chunk; its fill shows how many of its rows are used. The selected entity's chunk is outlined.</p>
+    <canvas id="arch" role="img" aria-label="Archetype chunk occupancy diagram"></canvas>
+  </section>
+
+  <section aria-labelledby="dag-h">
+    <h2 id="dag-h">System graph</h2>
+    <p class="note">Arrows are ordering edges from read/write conflicts. Systems in the same row may run at the same time. Times are wall-clock microseconds for this frame, recorded on a busy 4-thread run.</p>
+    <canvas id="dag" role="img" aria-label="System dependency graph with timings"></canvas>
+  </section>
+
+  <footer>
+    <p id="meta-line"></p>
+    <p><a href="https://github.com/VideoGameOutlaw/wrenhollow">Source on GitHub</a></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

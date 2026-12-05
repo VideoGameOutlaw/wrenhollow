@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #0f151c;
+  color: #dce3ea;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 0 0 8px; }
+a { color: #8fc8ff; }
+canvas { display: block; width: 100%; background: #10161e; border: 1px solid #263240; border-radius: 6px; touch-action: manipulation; }
+#sim { cursor: crosshair; }
+.controls { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-width: 0; }
+.controls button {
+  font: inherit; color: #0f151c; background: #8fc8ff; border: 0; border-radius: 4px;
+  padding: 6px 12px; min-width: 76px; cursor: pointer;
+}
+.controls input[type=range] { flex: 1 1 auto; margin: 0; min-width: 0; width: 100%; }
+.controls output { font-size: 13px; min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+.stats, .note { font-size: 13px; color: #a9b6c3; }
+.inspector { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+.inspector dt { color: #a9b6c3; }
+.inspector dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+footer { margin-top: 28px; font-size: 13px; color: #a9b6c3; }
